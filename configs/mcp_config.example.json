@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "notebooklm": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/path/to/notebooklm-mcp",
+        "python",
+        "server.py"
+      ],
+      "timeoutSeconds": 600
+    }
+  }
+}

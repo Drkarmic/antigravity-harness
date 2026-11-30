@@ -1,0 +1,10 @@
+﻿[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "antigravity-harness"
+version = "1.3.0"
+description = "Antigravity local harness with zero-token usage query"
+requires-python = ">=3.10"
+dependencies = ["websockets", "requests"]

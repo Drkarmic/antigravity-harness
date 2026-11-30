@@ -1,0 +1,21 @@
+﻿__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# 运行产物与日志
+*.log
+*_last_run.json
+_nl_*.ndjson
+harness_workspace/
+usage_last_run.*
+
+# 本地配置与凭据
+.env
+*.key
+*.pem
+configs/local*
+.ghtok
+harness/oauth_client.local.json
+*.bak

@@ -1,0 +1,53 @@
+{
+    "profile":  "google_ai_pro",
+    "workspace_dir":  "./harness_workspace",
+    "circuit_breaker":  {
+                            "max_consecutive_failures":  2,
+                            "retry_backoff_sec":  1.0,
+                            "pause_on_human_required":  true
+                        },
+    "adapters":  {
+                     "antigravity":  {
+                                         "cli_binary":  "C:\\Users\\26440\\AppData\\Local\\agy\\bin\\agy.exe",
+                                         "repo_dir":  "D:\\dsh\\harness_pro\\normalized_harness",
+                                         "real_repo_dir":  "D:\\dsh\\harness",
+                                         "extra_args":  [
+
+                                                        ],
+                                         "capture_git_diff":  true
+                                     },
+                     "notebooklm_mcp":  {
+                                            "server_command":  [
+                                                                   "uv",
+                                                                   "run",
+                                                                   "--directory",
+                                                                   "D:\\dsh\\notebooklm-mcp",
+                                                                   "python",
+                                                                   "server.py"
+                                                               ],
+                                            "cookie_storage_path":  "~/.notebooklm/storage_state.json",
+                                            "default_notebook_id":  "48f03865-484a-432d-aafe-79d19b08119f",
+                                            "tool_name":  "ask_notebook",
+                                            "pro_max_sources_per_notebook":  300
+                                        },
+                     "colab_drive":  {
+                                         "drive_queue_dir":  "D:\\dsh\\harness_pro\\drive_queue\\harness_jobs",
+                                         "pro_monthly_ccu_budget":  200
+                                     },
+                     "gemini_web":  {
+                                        "backend":  "cooper",
+                                        "cdp_url":  "http://127.0.0.1:9222",
+                                        "target_url_prefix":  "https://gemini.google.com",
+                                        "cooper_py":  "D:\\dsh\\_probe\\cooper.py",
+                                        "conv_id":  "",
+                                        "conv_mode":  "pure",
+                                        "task_mode":  true,
+                                        "timeout_sec":  240,
+                                        "max_artifact_chars":  12000
+                                    },
+                     "deep_research":  {
+                                           "cdp_url":  "http://127.0.0.1:9222",
+                                           "drive_export_dir":  "~/Google Drive/My Drive/Deep Research"
+                                       }
+                 }
+}
