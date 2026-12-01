@@ -1,0 +1,52 @@
+{
+  "_comment": "复制为 configs/local_config.json（已被 git 忽略）再改成你自己的路径。harness 读取整份文件，不会和 pro_config.json 合并，所以要保留完整结构。路径支持 ~ 和 %VAR%，Windows 下也可以用正斜杠。",
+  "profile": "google_ai_pro",
+  "workspace_dir": "./harness_workspace",
+  "circuit_breaker": {
+    "max_consecutive_failures": 2,
+    "retry_backoff_sec": 1.0,
+    "pause_on_human_required": true
+  },
+  "adapters": {
+    "antigravity": {
+      "cli_binary": "%LOCALAPPDATA%/agy/bin/agy.exe",
+      "repo_dir": ".",
+      "real_repo_dir": ".",
+      "extra_args": [],
+      "capture_git_diff": true
+    },
+    "notebooklm_mcp": {
+      "server_command": [
+        "uv",
+        "run",
+        "--directory",
+        "D:/path/to/notebooklm-mcp",
+        "python",
+        "server.py"
+      ],
+      "cookie_storage_path": "~/.notebooklm/storage_state.json",
+      "default_notebook_id": "<你的 NotebookLM notebook id>",
+      "tool_name": "ask_notebook",
+      "pro_max_sources_per_notebook": 300
+    },
+    "colab_drive": {
+      "drive_queue_dir": "G:/My Drive/harness_jobs",
+      "pro_monthly_ccu_budget": 200
+    },
+    "gemini_web": {
+      "backend": "cooper",
+      "cdp_url": "http://127.0.0.1:9222",
+      "target_url_prefix": "https://gemini.google.com",
+      "cooper_py": "D:/path/to/cooper.py",
+      "conv_id": "",
+      "conv_mode": "pure",
+      "task_mode": true,
+      "timeout_sec": 240,
+      "max_artifact_chars": 12000
+    },
+    "deep_research": {
+      "cdp_url": "http://127.0.0.1:9222",
+      "drive_export_dir": "~/Google Drive/My Drive/Deep Research"
+    }
+  }
+}

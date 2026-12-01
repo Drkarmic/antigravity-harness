@@ -164,7 +164,7 @@ class NotebookLMMCPAdapter(ToolAdapter):
                 adapter_name=self.name,
                 healthy=False,
                 reason="未配置 NotebookLM MCP Server 启动命令。",
-                remediation="请在 pro_config.json 中设置 notebooklm_mcp.server_command。",
+                remediation="请在 configs/local_config.json 中设置 notebooklm_mcp.server_command。",
             )
         if self.cookie_storage_path is not None and not self.cookie_storage_path.exists():
             return HealthStatus(

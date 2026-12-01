@@ -1,7 +1,7 @@
 {
   "name": "harness",
   "displayName": "Harness Orchestrator",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Split one request into online planning and local execution: Gemini plans and researches online, Antigravity CLI workers execute offline file/code changes, and the harness returns a final summary plus a run report. Triggers on natural language such as \"让 Gemini 先规划，本地执行\" or \"线上线下的活分开干\", as well as /harness. Also reads the current Antigravity quota directly from the local OAuth credential (zero model calls, no Chrome/CDP) and shows the weekly/5h buckets verbatim when asked \"看下额度\" / \"还剩多少额度\" / \"用量怎么样\".",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

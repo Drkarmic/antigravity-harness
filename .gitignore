@@ -1,4 +1,4 @@
-﻿__pycache__/
+__pycache__/
 *.pyc
 .pytest_cache/
 .venv/
@@ -19,3 +19,4 @@ configs/local*
 .ghtok
 harness/oauth_client.local.json
 *.bak
+!configs/local_config.example.json

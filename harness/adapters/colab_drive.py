@@ -68,7 +68,7 @@ class ColabDriveQueueAdapter(ToolAdapter):
                 reason=f"Google Drive 本地同步根目录不存在: {self.drive_queue_dir.parent}",
                 remediation=(
                     "请先挂载 Google Drive for Desktop（或 rclone），"
-                    "并在 configs/pro_config.json 中配置正确的 colab_drive.drive_queue_dir。"
+                    "并在 configs/local_config.json 中配置正确的 colab_drive.drive_queue_dir。"
                 ),
             )
         self.ensure_queue_dirs()

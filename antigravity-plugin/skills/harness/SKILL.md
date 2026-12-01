@@ -73,11 +73,7 @@ calls), and its stdout is shown verbatim:
 
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
-Push-Location 'D:\dsh\harness'
 python -m harness.usage
-$code = $LASTEXITCODE
-Pop-Location
-exit $code
 ```
 
 The `usage` skill in this same plugin documents the full output contract
@@ -97,7 +93,7 @@ correct when the user sent a bare `/harness` with no task at all.
    (compress a long message, keeping the goal, constraints and target paths;
    if a short message like "帮我拆一下这个需求" only makes sense with recent
    context, fold that context into the sentence).
-2. From `D:\dsh\harness`, run the real orchestrator. Do **not** change
+2. Run the real orchestrator. Do **not** change
    `--mode real`.
 
 PowerShell (quote the request; use single quotes if it contains double quotes):
@@ -108,19 +104,19 @@ $request = @'
 <the user's request>
 '@
 $workdir = (Get-Location).Path
-Push-Location 'D:\dsh\harness'
 python -m harness.orchestrator --mode real --request $request.Trim() --workdir $workdir
-$code = $LASTEXITCODE
-Pop-Location
-exit $code
 ```
 
 Notes:
 
-- `python -m harness.orchestrator` needs `D:\dsh\harness` as the working
-  directory; the `Push-Location` above provides it.
-- The default config is `D:\dsh\harness\configs\pro_config.json`; add
-  `--config <path>` only if the user asks for a different profile.
+- The `harness` package must be installed with
+  `pip install -e <path to the antigravity-harness repo>`. If the command fails
+  with `No module named harness`, report that and give the install command.
+- Config is picked in this order: `--config`, `$env:HARNESS_CONFIG`,
+  `configs/local_config.json`, `configs/pro_config.json` (all relative to the
+  repo). Add `--config <path>` only if the user asks for a different profile.
+- Real mode needs `cooper.py`, which is not shipped with the repo. If the run
+  stops with "real 模式需要 cooper.py", report that message as-is.
 - Real mode can take several minutes (Gemini planning + serial Antigravity
   execution). Run it in the background and poll the log if your command timeout
   is under 15 minutes. Do not silently downgrade to `--mode mock`.

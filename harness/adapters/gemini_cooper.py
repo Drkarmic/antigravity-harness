@@ -6,7 +6,7 @@ The original `GeminiWebCDPAdapter` drives the Gemini web DOM through CDP
 (Runtime.evaluate + DOM injection).  That works, but it is fragile: a composer
 selector change breaks the node, and the answer is scraped from the page.
 
-`cooper.py` (verified in D:\\dsh\\_probe) already speaks the real wire protocol:
+`cooper.py` already speaks the real wire protocol:
 it builds the protobuf request, streams the response, and parses the answer.
 It can also continue a conversation by conv id (`--conv c_xxx`).  This adapter
 wraps that client behind the harness' normalized contract:
@@ -146,7 +146,7 @@ class GeminiCooperAdapter(ToolAdapter):
                 adapter_name=self.name,
                 healthy=False,
                 reason=f"cooper.py 无法加载: {exc}",
-                remediation="检查 configs/pro_config.json 中 gemini_web.cooper_py 路径。",
+                remediation="检查 --cooper-py、环境变量 HARNESS_COOPER_PY 或 configs/local_config.json 中的 gemini_web.cooper_py。",
             )
 
         template = Path(getattr(cooper, "TEMPLATE", ""))

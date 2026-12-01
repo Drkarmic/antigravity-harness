@@ -1,6 +1,6 @@
 # Harness orchestrator internals (reference only)
 
-`D:\dsh\harness` is a Python package (`harness`) plus a CLI. The CLI turns one
+The antigravity-harness repo is a Python package (`harness`) plus a CLI. The CLI turns one
 sentence into a two-phase DAG:
 
 ```text
@@ -23,7 +23,7 @@ use it when the workspace must not be modified.
 
 ## How to run it
 
-From `D:\dsh\harness`:
+After `pip install -e <repo>`, from any directory:
 
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
@@ -36,15 +36,16 @@ Useful flags:
 | --- | --- |
 | `--mode real` | Gemini web planner + real Antigravity CLI workers |
 | `--mode mock` | deterministic adapters; no repo writes (wiring check only) |
-| `--config` | alternate JSON config (default `configs/pro_config.json`) |
+| `--config` | alternate JSON config (default: `$HARNESS_CONFIG` > `configs/local_config.json` > `configs/pro_config.json`) |
 | `--run-id` | stable run id; artifacts go to `harness_workspace/runs/<id>` |
 | `--enable-notebooklm` | also register the NotebookLM MCP adapter |
-| `--agy-binary` | override the Antigravity CLI path |
+| `--agy-binary` | override the Antigravity CLI path (or `$HARNESS_AGY_BINARY`; default `agy` on PATH) |
+| `--cooper-py` | path to `cooper.py` (or `$HARNESS_COOPER_PY`) |
 | `--show-raw` | print Gemini's raw planning answer |
 
 Real-mode prerequisites: the Gemini browser session is reachable on the CDP URL
-in the config (`http://127.0.0.1:9222` by default), `cooper.py` exists at the
-configured path, and `agy.exe` is runnable. Offline tasks run one at a time in
+in the config (`http://127.0.0.1:9222` by default), `cooper.py` is available (it is
+not shipped with this repo), and `agy` is runnable. Offline tasks run one at a time in
 the planned order and only inside the resolved `--workdir`.
 
 ## Reading the result

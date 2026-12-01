@@ -65,7 +65,7 @@ class AntigravityCLIAdapter(ToolAdapter):
                 reason=f"未在 PATH 中找到 Antigravity CLI 可执行文件 `{self.cli_binary}`。",
                 remediation=(
                     "请先安装 Google Antigravity CLI 并确认 `agy --help` 可用，"
-                    "或在 configs/pro_config.json 中修改 cli_binary 路径。"
+                    "或用 --agy-binary / 环境变量 HARNESS_AGY_BINARY / configs/local_config.json 的 cli_binary 指定路径。"
                 ),
             )
         if not self.repo_dir.exists():
@@ -73,7 +73,7 @@ class AntigravityCLIAdapter(ToolAdapter):
                 adapter_name=self.name,
                 healthy=False,
                 reason=f"目标代码仓目录不存在: {self.repo_dir}",
-                remediation="请检查 pro_config.json 中的 repo_dir 配置。",
+                remediation="请检查 --workdir 或 configs/local_config.json 中的 repo_dir。",
             )
         return HealthStatus(adapter_name=self.name, healthy=True, reason=f"cli={resolved}")
 

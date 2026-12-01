@@ -27,6 +27,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import os
 import sys
 import time
 from dataclasses import asdict, dataclass, field
@@ -538,6 +539,58 @@ def _load_config(path: Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8-sig"))
 
 
+def default_config_path() -> Path:
+    """配置查找顺序：$HARNESS_CONFIG > configs/local_config.json > configs/pro_config.json。
+
+    configs/local* 已在 .gitignore 里，个人路径放 local_config.json，不要改 pro_config.json。
+    """
+    env = os.environ.get("HARNESS_CONFIG", "").strip()
+    if env:
+        return Path(os.path.expandvars(env)).expanduser()
+    local = ROOT / "configs" / "local_config.json"
+    if local.is_file():
+        return local
+    return ROOT / "configs" / "pro_config.json"
+
+
+def _expand(value: str) -> str:
+    """展开 ~ 与 %VAR%/$VAR，让配置里不必写死某台机器的绝对路径。"""
+    return os.path.expanduser(os.path.expandvars(str(value))) if value else ""
+
+
+def resolve_agy_binary(cfg: dict, override: str | None = None) -> str:
+    """--agy-binary > $HARNESS_AGY_BINARY > config.cli_binary > "agy"（从 PATH 找）。"""
+    value = (
+        override
+        or os.environ.get("HARNESS_AGY_BINARY", "").strip()
+        or cfg.get("adapters", {}).get("antigravity", {}).get("cli_binary", "")
+        or "agy"
+    )
+    return _expand(value)
+
+
+def resolve_cooper_py(cfg: dict, override: str | None = None) -> Path:
+    """--cooper-py > $HARNESS_COOPER_PY > config.gemini_web.cooper_py。
+
+    cooper.py 是外部脚本，不随本仓库分发；找不到时给出明确的报错。
+    """
+    value = (
+        override
+        or os.environ.get("HARNESS_COOPER_PY", "").strip()
+        or cfg.get("adapters", {}).get("gemini_web", {}).get("cooper_py", "")
+    )
+    if not value:
+        raise SystemExit(
+            "real 模式需要 cooper.py（Gemini 网页客户端，不在本仓库里）。\n"
+            "请用 --cooper-py <路径>、环境变量 HARNESS_COOPER_PY，"
+            "或在 configs/local_config.json 的 adapters.gemini_web.cooper_py 里指定。"
+        )
+    path = Path(_expand(value))
+    if not path.is_file():
+        raise SystemExit(f"找不到 cooper.py：{path}")
+    return path
+
+
 def build_real_adapters(
     cfg: dict,
     workdir: Path,
@@ -555,7 +608,7 @@ def build_real_adapters(
     acfg = cfg["adapters"]
     gcfg = acfg["gemini_web"]
     gemini = GeminiCooperAdapter(
-        cooper_py=Path(cooper_py or gcfg["cooper_py"]),
+        cooper_py=resolve_cooper_py(cfg, cooper_py),
         output_dir=staging / "gemini",
         conv_id=gcfg.get("conv_id", ""),
         timeout_sec=int(gcfg.get("timeout_sec", 240)),
@@ -567,17 +620,20 @@ def build_real_adapters(
     adapters: dict[str, ToolAdapter] = {"gemini_web": gemini}
     if enable_notebooklm:
         ncfg = acfg["notebooklm_mcp"]
+        server_command = ncfg["server_command"]
+        if isinstance(server_command, list):
+            server_command = [_expand(part) for part in server_command]
         adapters["notebooklm_mcp"] = NotebookLMMCPAdapter(
-            server_command=ncfg["server_command"],
+            server_command=server_command,
             output_dir=staging / "notebooklm",
-            cookie_storage_path=Path(ncfg["cookie_storage_path"]),
+            cookie_storage_path=Path(_expand(ncfg["cookie_storage_path"])),
             default_notebook_id=ncfg.get("default_notebook_id", ""),
             tool_name=ncfg.get("tool_name", "ask_notebook"),
         )
     agy = AntigravityCLIAdapter(
         repo_dir=workdir,
         output_dir=staging / "antigravity_probe",
-        cli_binary=agy_binary or acfg["antigravity"]["cli_binary"],
+        cli_binary=resolve_agy_binary(cfg, agy_binary),
         extra_args=["--print", "--dangerously-skip-permissions"],
         capture_git_diff=False,
     )
@@ -598,7 +654,7 @@ def _real_offline_factory(
         return AntigravityCLIAdapter(
             repo_dir=Path(task.cwd),
             output_dir=staging / f"antigravity_{index}",
-            cli_binary=agy_binary or cfg["adapters"]["antigravity"]["cli_binary"],
+            cli_binary=resolve_agy_binary(cfg, agy_binary),
             extra_args=["--print", "--dangerously-skip-permissions"],
             capture_git_diff=False,
         )
@@ -663,7 +719,11 @@ async def _amain() -> int:
     parser.add_argument("--mode", choices=["mock", "real"], default="mock")
     parser.add_argument("--workdir", default=str(Path.cwd()))
     parser.add_argument("--run-id", default="")
-    parser.add_argument("--config", default=str(ROOT / "configs" / "pro_config.json"))
+    parser.add_argument(
+        "--config",
+        default=None,
+        help="配置文件；默认 $HARNESS_CONFIG > configs/local_config.json > configs/pro_config.json",
+    )
     parser.add_argument("--cooper-py", default=None)
     parser.add_argument("--agy-binary", default=None)
     parser.add_argument("--enable-notebooklm", action="store_true")
@@ -686,7 +746,11 @@ async def _amain() -> int:
     run_id = args.run_id.strip() or (
         f"unified_{args.mode}_{time.strftime('%Y%m%d_%H%M%S')}"
     )
-    cfg = _load_config(Path(args.config))
+    config_path = Path(args.config) if args.config else default_config_path()
+    if not config_path.is_file():
+        print(f"配置文件不存在: {config_path}", file=sys.stderr)
+        return 2
+    cfg = _load_config(config_path)
     workspace = (ROOT / cfg.get("workspace_dir", "./harness_workspace")).resolve()
     blackboard = Blackboard(workspace_dir=workspace, run_id=run_id)
     staging = blackboard.run_dir / "adapter_staging"

@@ -19,21 +19,20 @@ and its stdout is what you show.
 
 ## The command
 
-Always this, from `D:\dsh\harness` (any phrasing maps to the same command):
+Always this (any phrasing maps to the same command):
 
 ```powershell
 $env:PYTHONIOENCODING = 'utf-8'
-Push-Location 'D:\dsh\harness'
 python -m harness.usage
-$code = $LASTEXITCODE
-Pop-Location
-exit $code
 ```
 
 Notes:
 
-- `python -m harness.usage` needs `D:\dsh\harness` as the working directory;
-  do not run it from the user's project directory.
+- The `harness` package must be installed once with
+  `pip install -e <path to the antigravity-harness repo>`; after that the
+  command works from any directory. If it fails with
+  `No module named harness`, report exactly that and give the user the install
+  command; do not guess where the repo lives.
 - It reads the local Windows credential `gemini:antigravity`, refreshes the
   OAuth access token locally when needed, then calls
   `v1internal:retrieveUserQuotaSummary` on
