@@ -20,3 +20,8 @@ configs/local*
 harness/oauth_client.local.json
 *.bak
 !configs/local_config.example.json
+
+# 打包产物
+*.egg-info/
+build/
+dist/

@@ -671,6 +671,9 @@ def collect_usage(
 
 
 def main(argv: list[str] | None = None) -> int:
+    from harness._stdio import force_utf8_stdio
+
+    force_utf8_stdio()
     parser = argparse.ArgumentParser(
         prog="python -m harness.usage",
         description=(

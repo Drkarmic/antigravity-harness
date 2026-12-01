@@ -34,6 +34,7 @@ from harness import (  # noqa: E402
     DAGScheduler,
     ToolAdapter,
 )
+from harness.orchestrator import resolve_cooper_py  # noqa: E402
 from harness.adapters import (  # noqa: E402
     AntigravityCLIAdapter,
     ColabDriveQueueAdapter,
@@ -65,7 +66,7 @@ def build_adapters(mode: str, cfg: dict, artifacts_tmp: Path, simulate_breaker: 
         gcfg = acfg["gemini_web"]
         return {
             "gemini_web": GeminiCooperAdapter(
-                cooper_py=Path(gcfg["cooper_py"]),
+                cooper_py=resolve_cooper_py(cfg),
                 output_dir=artifacts_tmp / "gemini_web",
                 conv_id=gcfg.get("conv_id", ""),
                 timeout_sec=int(gcfg.get("timeout_sec", 240)),
@@ -99,7 +100,7 @@ def build_adapters(mode: str, cfg: dict, artifacts_tmp: Path, simulate_breaker: 
                 tool_name=ncfg.get("tool_name", "ask_notebook"),
             ),
             "gemini_web": GeminiCooperAdapter(
-                cooper_py=Path(gcfg["cooper_py"]),
+                cooper_py=resolve_cooper_py(cfg),
                 output_dir=artifacts_tmp / "gemini_web",
                 conv_id=gcfg.get("conv_id", ""),
                 timeout_sec=int(gcfg.get("timeout_sec", 240)),

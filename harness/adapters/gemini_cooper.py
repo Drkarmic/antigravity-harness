@@ -121,8 +121,12 @@ class GeminiCooperAdapter(ToolAdapter):
     def _load_cooper(self):
         if self._cooper is not None:
             return self._cooper
-        if not self.cooper_py.exists():
-            raise AdapterError(f"cooper.py not found: {self.cooper_py}")
+        # Path("") 会解析成当前目录，exists() 为 True；必须确认是文件。
+        if not self.cooper_py.is_file():
+            raise AdapterError(
+                f"cooper.py not found: {self.cooper_py}"
+                "（cooper_py 未配置或路径不对，见 --cooper-py / HARNESS_COOPER_PY）"
+            )
         folder = str(self.cooper_py.parent)
         if folder not in sys.path:
             sys.path.insert(0, folder)

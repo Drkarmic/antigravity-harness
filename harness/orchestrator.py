@@ -553,6 +553,15 @@ def default_config_path() -> Path:
     return ROOT / "configs" / "pro_config.json"
 
 
+def resolve_workspace(cfg: dict) -> Path:
+    """workspace_dir 支持 ~ / %VAR%；相对路径基于仓库根目录（非可编辑安装时基于当前目录）。"""
+    ws = Path(_expand(cfg.get("workspace_dir") or "./harness_workspace"))
+    if not ws.is_absolute():
+        base = ROOT if (ROOT / "configs").is_dir() else Path.cwd()
+        ws = base / ws
+    return ws.resolve()
+
+
 def _expand(value: str) -> str:
     """展开 ~ 与 %VAR%/$VAR，让配置里不必写死某台机器的绝对路径。"""
     return os.path.expanduser(os.path.expandvars(str(value))) if value else ""
@@ -569,6 +578,10 @@ def resolve_agy_binary(cfg: dict, override: str | None = None) -> str:
     return _expand(value)
 
 
+class ConfigError(RuntimeError):
+    """配置缺失或错误；CLI 捕获后打印到 stderr 并以退出码 2 结束。"""
+
+
 def resolve_cooper_py(cfg: dict, override: str | None = None) -> Path:
     """--cooper-py > $HARNESS_COOPER_PY > config.gemini_web.cooper_py。
 
@@ -580,14 +593,14 @@ def resolve_cooper_py(cfg: dict, override: str | None = None) -> Path:
         or cfg.get("adapters", {}).get("gemini_web", {}).get("cooper_py", "")
     )
     if not value:
-        raise SystemExit(
+        raise ConfigError(
             "real 模式需要 cooper.py（Gemini 网页客户端，不在本仓库里）。\n"
             "请用 --cooper-py <路径>、环境变量 HARNESS_COOPER_PY，"
             "或在 configs/local_config.json 的 adapters.gemini_web.cooper_py 里指定。"
         )
     path = Path(_expand(value))
     if not path.is_file():
-        raise SystemExit(f"找不到 cooper.py：{path}")
+        raise ConfigError(f"找不到 cooper.py：{path}")
     return path
 
 
@@ -749,9 +762,15 @@ async def _amain() -> int:
     config_path = Path(args.config) if args.config else default_config_path()
     if not config_path.is_file():
         print(f"配置文件不存在: {config_path}", file=sys.stderr)
+        if not (ROOT / "configs").is_dir():
+            print(
+                "harness 看起来不是用 `pip install -e .` 安装的，找不到仓库里的 configs 目录。\n"
+                "请在仓库目录运行 `pip install -e .`，或用 --config / HARNESS_CONFIG 指定配置文件。",
+                file=sys.stderr,
+            )
         return 2
     cfg = _load_config(config_path)
-    workspace = (ROOT / cfg.get("workspace_dir", "./harness_workspace")).resolve()
+    workspace = resolve_workspace(cfg)
     blackboard = Blackboard(workspace_dir=workspace, run_id=run_id)
     staging = blackboard.run_dir / "adapter_staging"
 
@@ -770,14 +789,18 @@ async def _amain() -> int:
         router.allowed_root = workdir
         offline_factory = None
     else:
-        adapters, wiring = build_real_adapters(
-            cfg,
-            workdir=workdir,
-            staging=staging,
-            enable_notebooklm=args.enable_notebooklm,
-            agy_binary=args.agy_binary,
-            cooper_py=args.cooper_py,
-        )
+        try:
+            adapters, wiring = build_real_adapters(
+                cfg,
+                workdir=workdir,
+                staging=staging,
+                enable_notebooklm=args.enable_notebooklm,
+                agy_binary=args.agy_binary,
+                cooper_py=args.cooper_py,
+            )
+        except ConfigError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
         offline_factory = _real_offline_factory(cfg, staging, args.agy_binary)
 
     orchestrator = UnifiedOrchestrator(
@@ -833,6 +856,9 @@ async def _amain() -> int:
 
 
 def main() -> int:
+    from harness._stdio import force_utf8_stdio
+
+    force_utf8_stdio()
     return asyncio.run(_amain())
 
 
