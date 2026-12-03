@@ -17,6 +17,8 @@ test = ["pytest"]
 [project.scripts]
 harness-usage = "harness.usage:main"
 harness-run = "harness.orchestrator:main"
+[tool.setuptools]
+py-modules = ["cooper", "cdp", "pb", "session"]
 
 [tool.setuptools.packages.find]
 include = ["harness", "harness.*"]
